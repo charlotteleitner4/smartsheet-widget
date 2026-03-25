@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; padding: 24px; color: #1e293b; }
+h1 { font-size: 13px; font-weight: 700; color: #475569; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px; }
+.grid { display: flex; gap: 18px; flex-wrap: wrap; }
+.card { background: white; border-radius: 16px; padding: 24px 20px 20px; flex: 1; min-width: 240px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: flex; flex-direction: column; gap: 18px; }
+.card-header { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; }
+.owner-name { font-size: 16px; font-weight: 700; color: #1e293b; }
+.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.donut-container { position: relative; width: 120px; height: 120px; }
+.donut-container svg { transform: rotate(-90deg); }
+.donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.donut-pct { font-size: 22px; font-weight: 800; line-height: 1; }
+.donut-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+.task-section label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 8px; }
+.task-list { display: flex; flex-direction: column; gap: 6px; }
+.task-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; background: #f8fafc; font-size: 12.5px; color: #334155; }
+.task-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+.add-task { display: flex; gap: 6px; margin-top: 6px; }
+.add-task input { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 5px 9px; font-size: 12px; outline: none; color: #334155; }
+.add-task button { background: #e2e8f0; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #475569; }
+.pct-note { font-size: 11px; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Project Owner Progress</h1>
+<div class="grid" id="grid"></div>
+<script>
+const COLORS = ["#6366f1","#10b981","#f59e0b"];
+const TRACKS = ["#e0e7ff","#d1fae5","#fef3c7"];
+const owners = [
+  {name:"Steve",pct:60,tasks:["Finalize vendor contracts","Submit permit applications","Review site plan revisions"]},
+  {name:"David",pct:35,tasks:["Complete budget reconciliation","Schedule stakeholder meeting","Draft Q2 progress report","Update risk log"]},
+  {name:"Stacey",pct:80,tasks:["Confirm contractor onboarding","Close out punch list items"]}
+];
+function buildDonut(pct,color,track){const r=48,cx=60,cy=60,circ=2*Math.PI*r,dash=(pct/100)*circ;return `<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${track}" stroke-width="12"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-dasharray="${dash.toFixed(2)} ${(circ-dash).toFixed(2)}" stroke-linecap="round"/></svg>`;}
+function appendTask(list,text,color){const item=document.createElement('div');item.className='task-item';item.innerHTML=`<div class="task-dot" style="background:${color}"></div><span>${text}</span>`;list.appendChild(item);}
+function addTask(i,color){const input=document.getElementById('input-'+i);const val=input.value.trim();if(!val)return;appendTask(document.getElementById('tasks-'+i),val,color);input.value='';}
+function renderCard(owner,i){const color=COLORS[i],track=TRACKS[i];const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="card-header"><div class="avatar" style="background:${color}">${owner.name[0]}</div><div class="owner-name">${owner.name}</div></div><div class="donut-wrap"><div class="donut-container">${buildDonut(owner.pct,color,track)}<div class="donut-center"><div class="donut-pct" style="color:${color}">${owner.pct}%</div><div class="donut-label">done</div></div></div><div class="pct-note">${100-owner.pct}% remaining</div></div><div class="task-section"><label>Remaining Tasks</label><div class="task-list" id="tasks-${i}"></div><div class="add-task"><input id="input-${i}" type="text" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask(${i},'${color}')"/><button onclick="addTask(${i},'${color}')">+ Add</button></div></div>`;document.getElementById('grid').appendChild(card);const list=document.getElementById('tasks-'+i);owner.tasks.forEach(t=>appendTask(list,t,color));}
+owners.forEach((o,i)=>renderCard(o,i));
+</script>
+</body>
+</html>
